@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils.text import slugify
 
 # Create your models here.
 class Category(models.Model):
@@ -30,20 +31,23 @@ class Blog(models.Model):
     slug=models.SlugField(max_length=200, unique=True, blank=True)
     category=models.ForeignKey(Category,on_delete=models.CASCADE)
     author=models.ForeignKey(User,on_delete=models.CASCADE)
-    featured_image=models.ImageField(upload_to='uplaods/%y/%m/%d')
+    featured_image=models.ImageField(upload_to='uploads/%y/%m/%d')
     short_description=models.TextField(max_length=500)
     blog_body=models.TextField(max_length=2000)
     status = models.CharField(
+        max_length=30,
         choices=STATUS_CHOICES,
         default='draft',
     )
     
-    is_featured=models.BooleanField(db_default=True)
+    is_featured=models.BooleanField(default=True)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
     
     
-
+    def save(self, *args, **kwargs):
+        self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
        
        
     def __str__(self):
